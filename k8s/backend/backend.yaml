@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: neeraj91/shop-backend:v1.0
+          image: neeraj91/shop-backend:v1.7
           ports:
             - containerPort: 8000
           env:
