@@ -53,12 +53,15 @@ flowchart LR
 
 ## Pipeline Run
 
-Jenkins stage view of a successful run (build #8). All stages passed, including the parallel backend and frontend image builds, the Trivy scan, the Docker Hub push, and the GitOps manifest update.
+Jenkins stage view of a successful run. All stages passed, including the parallel image builds, the Trivy scan, the Docker Hub push, and the GitOps manifest update.
 
-![Jenkins pipeline stage view - build 8](docs/images/jenkins-pipeline-stage-view-1.png)
+![Jenkins pipeline stage view](screenshot_1a7725.png)
 
-![Jenkins pipeline stage view - build 8 (running to completion)](docs/images/jenkins-pipeline-stage-view-2.png)
+## Argo CD Deployment
 
+Argo CD synced the manifest commit made by Jenkins and rolled out the new images to the `shop` namespace.
+
+![Argo CD application tree](screenshot_45fe7f.png)
 ## Tech Stack
 
 | Area | Tools |
