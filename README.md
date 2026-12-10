@@ -2,55 +2,6 @@
 
 A three-tier application (nginx frontend, Flask backend, PostgreSQL database) deployed to Kubernetes with a Jenkins CI pipeline and Argo CD GitOps delivery. Jenkins tests, builds, scans and pushes the container images, then commits the new image tags to this repository. Argo CD detects the commit and rolls the change out to the cluster, so Jenkins never needs direct access to Kubernetes.
 
-## Architecture
-
-```mermaid
-flowchart LR
-    Dev["Developer"] -->|git push| GH[("GitHub repository")]
-
-    subgraph CI["CI: Jenkins"]
-        direction TB
-        J1["Checkout"] --> J2["Backend unit tests"]
-        J2 --> J3["Build images (frontend + backend)"]
-        J3 --> J4["Trivy image scan"]
-        J4 --> J5["Push images"]
-        J5 --> J6["Update GitOps manifests"]
-    end
-
-    GH -->|pipeline trigger| J1
-    J5 -->|docker push| DH[("Docker Hub<br/>shop-frontend / shop-backend")]
-    J6 -->|commit new image tags| GH
-
-    GH -->|Argo CD watches k8s folder| ARGO["Argo CD"]
-
-    subgraph K8S["Kubernetes cluster: namespace shop"]
-        direction TB
-        ING["Ingress"] --> FE["Frontend<br/>nginx, 2 replicas + HPA"]
-        FE -->|/api| BE["Backend<br/>Flask + gunicorn, 2 replicas"]
-        BE --> DB[("PostgreSQL<br/>StatefulSet + PVC")]
-    end
-
-    ARGO -->|sync manifests| K8S
-    DH -->|image pull| K8S
-    User["User"] --> ING
-```
-
-## Pipeline Flow
-
-```mermaid
-flowchart LR
-    A["Declarative: Checkout SCM"] --> B["Checkout"]
-    B --> C["Backend Unit Tests"]
-    C --> D["Build Images"]
-    D --> D1["Backend"]
-    D --> D2["Frontend"]
-    D1 --> E["Trivy Scan"]
-    D2 --> E
-    E --> F["Push Images"]
-    F --> G["Update GitOps Manifests"]
-    G --> H["Post Actions: cleanWs"]
-```
-
 ## Pipeline Run
 
 Jenkins stage view of a successful run. All stages passed, including the parallel image builds, the Trivy scan, the Docker Hub push, and the GitOps manifest update.
