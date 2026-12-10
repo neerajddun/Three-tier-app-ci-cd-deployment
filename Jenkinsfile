@@ -4,7 +4,7 @@ pipeline {
     environment {
         REGISTRY   = "neeraj91"
         IMAGE_TAG  = "v1.${BUILD_NUMBER}"
-        GIT_REPO   = "https://github.com/neerajddun/Three-tier-app-ci-cd-deployment.git"
+        GIT_REPO   = "github.com/neerajddun/Three-tier-app-ci-cd-deployment.git"
     }
 
     stages {
