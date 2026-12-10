@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop - 3 Tier App</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; padding: 8px; }
+    button { padding: 8px 14px; cursor: pointer; }
+    li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #ddd; }
+    #status { font-size: 0.9em; color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Shop items</h1>
+  <p id="status">Checking backend...</p>
+  <form id="form">
+    <input id="name" placeholder="Add an item" required>
+    <button type="submit">Add</button>
+  </form>
+  <ul id="list"></ul>
+
+  <script>
+    const list = document.getElementById('list');
+    const statusEl = document.getElementById('status');
+
+    async function checkBackend() {
+      try {
+        const r = await fetch('/api/ready');
+        statusEl.textContent = r.ok ? 'Frontend, backend and database are connected' : 'Backend is up, database unavailable';
+      } catch (e) { statusEl.textContent = 'Backend unreachable'; }
+    }
+
+    async function load() {
+      const r = await fetch('/api/items');
+      if (!r.ok) return;
+      const items = await r.json();
+      list.innerHTML = '';
+      items.forEach(i => {
+        const li = document.createElement('li');
+        li.textContent = i.name;
+        const del = document.createElement('button');
+        del.textContent = 'Delete';
+        del.onclick = async () => { await fetch('/api/items/' + i.id, { method: 'DELETE' }); load(); };
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById('form').onsubmit = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('name');
+      await fetch('/api/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: input.value })
+      });
+      input.value = '';
+      load();
+    };
+
+    checkBackend();
+    load();
+  </script>
+</body>
+</html>
